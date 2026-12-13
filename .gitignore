@@ -1,0 +1,55 @@
+# OS & Editörler
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.user
+*.useroscache
+*.sln.docstates
+
+# Ortam değişkenleri ve gizli anahtarlar
+.env
+.env.local
+.env.*.local
+*.pfx
+*.pem
+*.key
+
+# Yüklenen fatura dosyaları (yerel storage)
+Storage/
+Invoices/
+
+# .NET build çıktıları
+**/bin/
+**/obj/
+**/out/
+*.nupkg
+*.snk
+
+# Node / React / Vite
+**/node_modules/
+**/dist/
+**/build/
+**/.vite/
+*.tsbuildinfo
+
+# Python / FastAPI
+**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Docker / Log / Veritabanı yerelleri
+*.log
+*.sqlite
+*.sqlite-journal
+postgres_data/
+pgdata/
+ollama_data/
+odoo_data/

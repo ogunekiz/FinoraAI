@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: odoo_tr_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-odoo_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Tr_Secure_Pg_2026!}
+      POSTGRES_DB: ${ODOO_DB_NAME:-odoo_tr_db}
+    ports:
+      - "${PG_HOST_PORT:-15432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odoo_admin} -d ${ODOO_DB_NAME:-odoo_tr_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+
+  odoo:
+    image: odoo:17.0
+    container_name: odoo_tr_erp
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: postgres
+      PORT: 5432
+      USER: ${POSTGRES_USER:-odoo_admin}
+      PASSWORD: ${POSTGRES_PASSWORD:-Tr_Secure_Pg_2026!}
+    ports:
+      - "${ODOO_HOST_PORT:-18069}:8069"
+    volumes:
+      - odoo_web_data:/var/lib/odoo
+    command: >
+      odoo
+      --db_host=postgres
+      --db_port=5432
+      --db_user=${POSTGRES_USER:-odoo_admin}
+      --db_password=${POSTGRES_PASSWORD:-Tr_Secure_Pg_2026!}
+      --database=${ODOO_DB_NAME:-odoo_tr_db}
+      --init=base,account,l10n_tr
+      --load-language=tr_TR
+      --without-demo=all
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1536M
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: odoo_tr_ollama
+    ports:
+      - "${OLLAMA_HOST_PORT:-21434}:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "2.5"
+          memory: 4096M
+
+  ollama-puller:
+    image: ollama/ollama:latest
+    container_name: odoo_tr_ollama_init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_MODEL:-qwen2.5:3b}"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  ai-extractor:
+    build:
+      context: ./services/ai-extractor
+      dockerfile: Dockerfile
+    container_name: odoo_tr_ai_service
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-MY_GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    ports:
+      - "${AI_SERVICE_HOST_PORT:-18011}:8000"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+volumes:
+  pg_data:
+  odoo_web_data:
+  ollama_models:
