@@ -10,6 +10,12 @@ PDF ve görsel faturalardan muhasebe verilerini çıkaran, kullanıcı doğrulam
 * **Belge Depolama:** Yerel disk (`Storage/Invoices/...`) üzerinden saklama ve API üzerinden orijinal belge açma
 * **Frontend:** React + TypeScript + Vite — motor seçimi (Ollama / Gemini), düzenlenebilir analiz ekranı, toast bildirimleri ve **Aktarılan Faturalar** listesi
 
+<img width="1843" height="385" alt="docker" src="https://github.com/user-attachments/assets/6e7c15d4-e2da-4615-a5bb-6b87236ea99b" />
+
+<img width="1297" height="1076" alt="analiz" src="https://github.com/user-attachments/assets/34f2a154-0c74-438c-9b91-ef30c0451f17" />
+
+<img width="1271" height="419" alt="aktarilan" src="https://github.com/user-attachments/assets/a5bf8f1d-fc87-478d-9cf0-2a9d5fe394f5" />
+
 ## Temel Özellikler
 
 * **Çift AI Motoru:** İsteğe göre yerel Ollama veya Gemini API seçimi.
